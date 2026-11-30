@@ -1,8 +1,8 @@
-"""Optimized 4-chip SPMD Expert-Parallel FastAPI server for NemotronH on torch_tpu.
+"""Optimized 4-chip SPMD FastAPI server for NemotronH on torch_tpu.
 
 Uses NemotronFastDecoder (fullgraph spmd_safe torch.compile + static KV/Mamba-2 cache +
-dense-32 zero-gather MoE einsum) for ~7.7x lower TPOT (~18.6 ms vs ~143 ms baseline)
-while preserving exact Gate 1-2 Precision.HIGHEST accuracy.
+Pallas sparse top-6 MoE decode) with TP-in-experts sharding by default (along with TP=4
+dense layers and vocab-parallel LM head), selectable via `NEMOTRON_MOE_MODE=tp|ep`.
 """
 
 from __future__ import annotations

@@ -296,8 +296,9 @@ def main() -> None:
     parser.add_argument("--target-isl", type=int, default=30000)
     parser.add_argument("--osl", type=int, default=256)
     parser.add_argument("--max-cache-len", type=int, default=32768)
-    parser.add_argument("--ref-json", default="/mnt/data/hf_cache/ref_30k.json")
-    parser.add_argument("--logits-pt", default="/mnt/data/hf_cache/ref_30k_logits.pt")
+    hf_home = os.environ.get("HF_HOME", "/mnt/data/hf_cache")
+    parser.add_argument("--ref-json", default=os.path.join(hf_home, "ref_30k.json"))
+    parser.add_argument("--logits-pt", default=os.path.join(hf_home, "ref_30k_logits.pt"))
     parser.add_argument("--output-json", default="parity_30k.json")
     args = parser.parse_args()
 

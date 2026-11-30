@@ -192,7 +192,7 @@ together cost ~2 points. The gap toward ~53% comes entirely from the dt-limit mi
 2. Fix: set `mixer.time_step_limit = tuple(config.time_step_limit)` (= `(0.0, inf)`) on every Mamba
    layer, for both the oracle and the served model, or move to a transformers release that contains
    #48989. Then re-run the Gate 1 / Control B parity audit. Expect L1 ≈ 97–98% for BF16 decode vs the
-   HIGHEST oracle. The "recurrent cannot match chunked" open question in PLAN.md §3 should then close.
+   HIGHEST oracle, closing the open question of whether recurrent decode can match chunked prefill.
 3. Final top-1 was 98% despite the L1 gap because the effect is small at ~1k tokens. Upstream reports
    show it grows with context (#50187: +25% answer loss at 18k; #48989: +0.106 nats at 8k on Lightning, and
    needle-recall loss on Nano-4B). Long-context quality evals are invalid until the limit is fixed.

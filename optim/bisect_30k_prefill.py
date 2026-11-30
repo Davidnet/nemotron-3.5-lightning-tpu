@@ -393,8 +393,9 @@ def run_fast_bisect(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--arm", choices=["native_hf", "fast"], required=True)
-    parser.add_argument("--oracle-json", default="/mnt/data/hf_cache/oracle_30k_3p.json")
-    parser.add_argument("--dump-prefix", default="/mnt/data/hf_cache/bisect_native_30k")
+    hf_home = os.environ.get("HF_HOME", "/mnt/data/hf_cache")
+    parser.add_argument("--oracle-json", default=os.path.join(hf_home, "oracle_30k_3p.json"))
+    parser.add_argument("--dump-prefix", default=os.path.join(hf_home, "bisect_native_30k"))
     parser.add_argument("--seg-size", type=int, default=8192)
     parser.add_argument("--prefill-chunk", type=int, default=2048)
     parser.add_argument("--output-json", default="bisect_30k_prefill.json")

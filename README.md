@@ -16,7 +16,7 @@ All numbers below are warm single-request medians (5 requests, compilation exclu
 |---|---:|---:|---:|---:|
 | **1,024 → 128** | 52.42 ms | **1.92 ms** | ~522 tok/s | 296.23 ms |
 | **8,192 → 1,024** | **163.83 ms** | **1.91 ms** | ~524 tok/s | 2.12 s |
-| **30,000 → 128** (32K cache build) | 700.38 ms | **2.09 ms** | ~478 tok/s | 965.53 ms |
+| **30,000 → 128** (32K cache build) | 700.38 ms | **2.09 ms** | ~479 tok/s | 965.53 ms |
 
 ### Optimization Progression
 
@@ -49,7 +49,7 @@ All numbers below are warm single-request medians (5 requests, compilation exclu
 ├── optim/
 │   ├── nemotron_fast_decode.py     # TP=4 compiled static-cache decoder (Mamba-2 + MoE + GQA)
 │   ├── pallas_moe_decode.py        # Custom Pallas TPU kernels for sparse top-6 MoE decode (TP & EP)
-│   ├── fastapi_server_fast.py      # 4-chip SPMD FastAPI streaming server
+│   ├── fastapi_server_fast.py      # 4-chip SPMD FastAPI server (/health, /generate)
 │   ├── bench_fast_decode.py        # Streaming TTFT/TPOT/E2E benchmark + Gate 1/2 sanity checks
 │   ├── audit_parity_coverage.py    # Multi-prompt teacher-forced parity + MoE routing audit
 │   ├── audit_parity_noisefloor.py  # Noise-floor & Control B parity comparisons
@@ -85,12 +85,18 @@ All numbers below are warm single-request medians (5 requests, compilation exclu
 
 ## Quick Start
 
-### 1. Reproduce the Mamba-2 `time_step_limit` bug locally on CPU (no TPU or model download)
+### 1. Run local CPU parity & unit tests (no TPU or model download)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install torch transformers==5.24.1
+
+# Reproduce the Mamba-2 time_step_limit mismatch on random weights:
 python3 offline/l0_test/repro_minimal.py
+
+# Run FP32 CPU unit tests for TP=4 sharding and segmented prefill:
+python3 optim/test_dense_tp_sharding.py
+python3 optim/test_segmented_prefill.py
 ```
 
 See [`offline/l0_test/REPORT.md`](offline/l0_test/REPORT.md) for the full real-weight layer-0 experiment (`l0_test.py`).
@@ -116,15 +122,14 @@ On the TPU VM (Python 3.12; install `torch_tpu` **before** `torch`, plus `jax[tp
 export HF_HOME=/mnt/data/hf_cache
 huggingface-cli download nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 
-# Run streaming benchmark (4 ranks, TP=4, Pallas sparse MoE decode):
-cd optim
-./run_bench_fast_decode.sh
+# Run streaming latency benchmark (4 ranks, TP=4, Pallas sparse MoE decode):
+./optim/run_bench_fast_decode.sh
 
-# Or launch the FastAPI streaming server:
-./launch_fastapi_fast.sh
+# Or launch the FastAPI server (/health, /generate):
+./optim/launch_fastapi_fast.sh
 ```
 
-Override `TPU_AGENT_SUITE_PYTHON=/path/to/your/venv/bin/python3` if your virtualenv is not at `/mnt/data/venvs/tpu_venv/bin/python3`.
+Override `HF_HOME` if your checkpoint is stored outside `/mnt/data/hf_cache`, and override `TPU_AGENT_SUITE_PYTHON=/path/to/your/venv/bin/python3` if your virtualenv is not at `/mnt/data/venvs/tpu_venv/bin/python3`.
 
 ---
 

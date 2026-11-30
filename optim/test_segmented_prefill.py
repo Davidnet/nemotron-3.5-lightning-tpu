@@ -23,9 +23,13 @@ from nemotron_fast_decode import (
 
 
 def _build_small_hybrid_model() -> nh.NemotronHForCausalLM:
-    base_cfg = AutoConfig.from_pretrained(
-        "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", local_files_only=True
-    )
+    try:
+        base_cfg = AutoConfig.from_pretrained(
+            "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", local_files_only=True
+        )
+        time_step_limit = list(base_cfg.time_step_limit)
+    except Exception:
+        time_step_limit = [0.0, float("inf")]
     # Keep real Nemotron-3.5-Lightning chunk_size=128, conv_kernel=4, time_step_limit=(0.0, inf),
     # and hybrid Mamba + Attention + MoE stack, with compact widths for fast FP32 CPU testing up to ISL=5000.
     cfg = nh.NemotronHConfig(
@@ -48,7 +52,7 @@ def _build_small_hybrid_model() -> nh.NemotronHForCausalLM:
         n_groups=2,
         conv_kernel=4,
         chunk_size=128,
-        time_step_limit=list(base_cfg.time_step_limit),
+        time_step_limit=time_step_limit,
         layer_types=["mamba", "attention", "moe", "mamba", "attention", "moe"],
         num_hidden_layers=6,
     )

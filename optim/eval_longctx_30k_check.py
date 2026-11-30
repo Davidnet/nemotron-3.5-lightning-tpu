@@ -1049,9 +1049,10 @@ def main() -> None:
     parser.add_argument("--osl", type=int, default=256)
     parser.add_argument("--max-cache-len", type=int, default=32768)
     parser.add_argument("--prefill-seg-size", type=int, default=8192)
-    parser.add_argument("--oracle-json", default="/mnt/data/hf_cache/oracle_30k_3p.json")
-    parser.add_argument("--oracle-logits-pt", default="/mnt/data/hf_cache/oracle_30k_logits.pt")
-    parser.add_argument("--native-bf16-json", default="/mnt/data/hf_cache/native_bf16_30k_3p.json")
+    hf_home = os.environ.get("HF_HOME", "/mnt/data/hf_cache")
+    parser.add_argument("--oracle-json", default=os.path.join(hf_home, "oracle_30k_3p.json"))
+    parser.add_argument("--oracle-logits-pt", default=os.path.join(hf_home, "oracle_30k_logits.pt"))
+    parser.add_argument("--native-bf16-json", default=os.path.join(hf_home, "native_bf16_30k_3p.json"))
     parser.add_argument("--output-json", default="summary_30k_check.json")
     args = parser.parse_args()
 

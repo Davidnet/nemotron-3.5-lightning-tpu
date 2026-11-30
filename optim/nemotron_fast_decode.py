@@ -22,7 +22,10 @@ import torch._dynamo
 import torch.distributed as dist
 import torch.nn as nn
 import torch.nn.functional as F
-import torch_tpu  # noqa: F401
+try:
+    import torch_tpu  # noqa: F401
+except ImportError:
+    torch_tpu = None
 
 torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
 
@@ -46,9 +49,12 @@ if hasattr(torch, "tpu") and hasattr(torch.tpu, "distributed"):
     if _spmd_dec is not None:
         _moe_prefill_chunk_raw = _spmd_dec(_moe_prefill_chunk_raw)
 
-_MOE_PREFILL_CHUNK_COMPILED = torch.compile(
-    _moe_prefill_chunk_raw, backend="tpu", dynamic=False, fullgraph=True
-)
+if torch_tpu is not None:
+    _MOE_PREFILL_CHUNK_COMPILED = torch.compile(
+        _moe_prefill_chunk_raw, backend="tpu", dynamic=False, fullgraph=True
+    )
+else:
+    _MOE_PREFILL_CHUNK_COMPILED = _moe_prefill_chunk_raw
 
 
 class FastShardedNemotronHExperts(nn.Module):

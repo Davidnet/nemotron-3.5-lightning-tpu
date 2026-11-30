@@ -83,7 +83,9 @@ def extract_pred(gen_text: str) -> tuple[str | None, str]:
     return None, "none"
 
 
-def load_gsm8k_sample(n: int = 100, seed: int = 42, cache_path: str = "/mnt/data/hf_cache/gsm8k_test.jsonl") -> list[dict[str, Any]]:
+def load_gsm8k_sample(n: int = 100, seed: int = 42, cache_path: str | None = None) -> list[dict[str, Any]]:
+    if cache_path is None:
+        cache_path = os.path.join(os.environ.get("HF_HOME", "/mnt/data/hf_cache"), "gsm8k_test.jsonl")
     p = Path(cache_path)
     if p.exists():
         rows = [json.loads(ln) for ln in p.read_text().splitlines() if ln.strip()]
@@ -140,8 +142,9 @@ def format_prompt(tokenizer: Any, question: str) -> list[int]:
 
 
 def read_model_card_gsm8k() -> dict[str, Any]:
+    hf_home = Path(os.environ.get("HF_HOME", "/mnt/data/hf_cache"))
     snap_glob = list(
-        Path("/mnt/data/hf_cache/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots").glob(
+        (hf_home / "hub" / "models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16" / "snapshots").glob(
             "*/README.md"
         )
     )
