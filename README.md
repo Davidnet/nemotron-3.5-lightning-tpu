@@ -2,7 +2,7 @@
 
 Custom 4-chip PyTorch/TPU (`torch_tpu`) inference engine, sparse Pallas MoE decode kernels, numerical parity investigations, benchmarks, and technical write-up for running [`nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16) on a 4-chip Google Cloud TPU v6e (`ct6e-standard-4t`, 4 × 32 GB HBM).
 
-> **Read the full write-up:** [`blog/nemotron-on-tpu.md`](blog/nemotron-on-tpu.md)
+> **Read the full write-up:** [davidcardozo.com/nemotron-on-tpu](https://www.davidcardozo.com/nemotron-on-tpu/) (Markdown source in [`blog/nemotron-on-tpu.md`](blog/nemotron-on-tpu.md))
 >
 > **Companion vLLM work:** Multi-request serving patches for `vllm-torchtpu` (non-gated squared-ReLU MoE support and batched Mamba-2 state copies) live separately in [`Davidnet/vllm-torchtpu`](https://github.com/Davidnet/vllm-torchtpu/tree/feat/mamba-state-vectorized) and upstream PRs [#3909](https://github.com/vllm-project/vllm-torchtpu/pull/3909), [#3910](https://github.com/vllm-project/vllm-torchtpu/pull/3910), and [#3911](https://github.com/vllm-project/vllm-torchtpu/pull/3911).
 

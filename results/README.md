@@ -1,7 +1,7 @@
 # Curated Benchmark, Parity, and Diagnostic Results
 
 This directory holds the small JSON summaries backing the tables and charts in
-[`blog/nemotron-on-tpu.md`](../blog/nemotron-on-tpu.md). Raw XProf traces, HLO
+[the write-up](https://www.davidcardozo.com/nemotron-on-tpu/) ([`blog/nemotron-on-tpu.md`](../blog/nemotron-on-tpu.md)). Raw XProf traces, HLO
 dumps, and full per-token response logs are intentionally excluded.
 
 ## `decode_progression/`
