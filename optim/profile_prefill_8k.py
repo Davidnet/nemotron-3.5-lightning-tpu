@@ -40,7 +40,8 @@ def _maybe_reexec_torchrun() -> None:
     tcm = "/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4"
     if os.path.exists(tcm):
         env["LD_PRELOAD"] = tcm
-    env.setdefault("TORCHINDUCTOR_CACHE_DIR", f"/mnt/data/inductor_cache/prefill8k_xprof_{int(time.time())}")
+    inductor_root = env.get("INDUCTOR_CACHE_ROOT", "/mnt/data/inductor_cache")
+    env.setdefault("TORCHINDUCTOR_CACHE_DIR", os.path.join(inductor_root, f"prefill8k_xprof_{int(time.time())}"))
     os.makedirs(env["TORCHINDUCTOR_CACHE_DIR"], exist_ok=True)
     env.setdefault("LIBTPU_INIT_ARGS", "--xla_xprof_register_llo_debug_info=true")
     world_size = env.get("WORLD_SIZE", "4")

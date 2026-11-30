@@ -9,7 +9,8 @@ ZONE=${ZONE:-us-east5-a}
 VM=${VM:-nemotron-v6e}
 DISK=${DISK:-nemotron-data}
 RUN_FOR=${RUN_FOR:-8h}
-STARTUP_SCRIPT_FILE="${TMPDIR:-/tmp}/nemotron_tpu_startup.sh"
+STARTUP_SCRIPT_FILE="$(mktemp "${TMPDIR:-/tmp}/nemotron_tpu_startup.XXXXXX")"
+trap 'rm -f "$STARTUP_SCRIPT_FILE"' EXIT
 
 gcloud compute disks describe "$DISK" ${PROJECT_ARGS[@]+"${PROJECT_ARGS[@]}"} --zone="$ZONE" >/dev/null 2>&1 || \
 gcloud compute disks create "$DISK" ${PROJECT_ARGS[@]+"${PROJECT_ARGS[@]}"} --size=300GB --zone="$ZONE" --type=hyperdisk-balanced
@@ -34,5 +35,9 @@ gcloud compute instances create "$VM" \
   --maintenance-policy=TERMINATE --boot-disk-size=100GB \
   --disk=name="$DISK",device-name=data-disk,mode=rw,boot=no \
   --metadata-from-file=startup-script="$STARTUP_SCRIPT_FILE"
-echo "Check status: gcloud compute instances describe $VM ${PROJECT_ARGS[*]+"${PROJECT_ARGS[*]}"} --zone=$ZONE"
-echo "Delete when done: gcloud compute instances delete $VM ${PROJECT_ARGS[*]+"${PROJECT_ARGS[*]}"} --zone=$ZONE --quiet"
+PROJECT_FLAG_STR=""
+if [ -n "${PROJECT_ID:-}" ]; then
+  PROJECT_FLAG_STR=" --project=$PROJECT_ID"
+fi
+echo "Check status: gcloud compute instances describe $VM${PROJECT_FLAG_STR} --zone=$ZONE"
+echo "Delete when done: gcloud compute instances delete $VM${PROJECT_FLAG_STR} --zone=$ZONE --quiet"
