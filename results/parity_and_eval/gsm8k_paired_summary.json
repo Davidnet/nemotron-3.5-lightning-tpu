@@ -1,0 +1,64 @@
+{
+  "n_questions": 100,
+  "seed": 42,
+  "enable_thinking": false,
+  "greedy": true,
+  "max_new_tokens": 512,
+  "fast_arm": {
+    "accuracy_count": "93/100",
+    "accuracy_pct": 93.0,
+    "mean_gen_tokens": 204.9,
+    "elapsed_s": 68.92
+  },
+  "native_hf_arm": {
+    "accuracy_count": "93/100",
+    "accuracy_pct": 93.0,
+    "mean_gen_tokens": 207.8,
+    "elapsed_s": 3101.46
+  },
+  "contingency": {
+    "n11_both_correct": 92,
+    "n10_fast_only_correct": 1,
+    "n01_native_only_correct": 1,
+    "n00_both_wrong": 6
+  },
+  "correctness_agreement": "98/100",
+  "correctness_agreement_pct": 98.0,
+  "exact_pred_agreement": "97/100",
+  "exact_token_sequence_agreement": "44/100",
+  "accuracy_delta_pp": 0.0,
+  "mcnemar_exact_two_sided_p": 1.0,
+  "disagree_questions": [
+    {
+      "test_idx": 146,
+      "gold": "2125",
+      "fast_pred": "2125",
+      "native_pred": "125",
+      "fast_correct": true,
+      "native_correct": false,
+      "fast_len": 154,
+      "native_len": 512
+    },
+    {
+      "test_idx": 505,
+      "gold": "1600",
+      "fast_pred": "4",
+      "native_pred": "12",
+      "fast_correct": false,
+      "native_correct": false,
+      "fast_len": 512,
+      "native_len": 512
+    },
+    {
+      "test_idx": 1247,
+      "gold": "7",
+      "fast_pred": "2",
+      "native_pred": "7",
+      "fast_correct": false,
+      "native_correct": true,
+      "fast_len": 90,
+      "native_len": 99
+    }
+  ],
+  "model_card_gsm8k_note": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 model card README has no GSM8K evaluation score (only lists GSM8K in training data). Companion Base-BF16 card reports 91.28% (8-shot CoT), which is a different model and evaluation setting (Base 8-shot CoT vs Instruct BF16 0-shot thinking-OFF greedy max_new_tokens=512); do not directly compare."
+}

@@ -1,0 +1,1026 @@
+{
+  "status": "reported",
+  "summary": "Captured 4-chip v6e XProf trace period3_tp (job-20261127152531-ba456b, cancelled immediately after artifact pull; read in 79.08s) for optim/profile_period3_tp.py (ISL=1024, OSL=37 = 36 compiled decode steps = 12 period-3 cycles, libtcmalloc mapped across all 4 ranks, disjoint NUMA0 physical cores 0..15/16..31/32..47/48..63, gc.disable(), 1-step pipelined _d2h_stream readback, deterministic=True; unprofiled=384.49 ms, profiled_inner=365.80 ms). (1) Inter-step gap vs (2) On-device module growth [measured]: Across all 35 step transitions and all 4 chips (140 intervals), the TPU:0 inter-step gap is constant at 7.68 us mean (7.69 us before slow-peak steps [7.57-7.88 us] vs 7.68 us before 2-of-3 fast steps [7.55-7.91 us] = +0.01 us = 0.00% of the slow-step delta; host PJRT Execute runs 1 step ahead in ~0.45 ms and _d2h_stream TransferFromDevice runs fully overlapped). 100.00% of the ~1.68-1.78 ms slow-step delta is on-device compiled decode module (profile_period3_tp_L637_split0_fwd) growth: 4.8629 ms 4-chip mean on the 11 steady-state 1-of-3 slow-peak steps (max 5.2420 ms) vs 3.1851 ms on the 22 steady-state 2-of-3 fast steps (+1.6778 ms delta) and 3.0793 ms on the 17 unperturbed fast steps (+1.7837 ms delta; 3.0038 ms min), with every 3-step cycle summing invariantly to 11.239 +/- 0.064 ms (matching unprofiled ITLs 11.335 +/- 0.044 ms before torch.profiler started). Within (2), per-step/per-chip HLO breakdown & straggler verdict [measured]: One lead straggler chip stalls first/deepest on HBM read bandwidth and blocks the other 3 chips at synchronous distributed_all_reduce (0 collective-done ops exist; all 23 TP MoE reductions are single-op all-reduce with ~173.0 us 23-layer ICI floor). On the lead straggler chip (4.9419 ms mean, distributed_all_reduce = 217.74 us mean and 171.8-178.2 us on 9/11 peaks = ~0 us wait), HBM-direct ops grow by +1,685.64 us (96.8% of its +1,741.3 us growth): slice-done +732.74 us (482.99 -> 1,215.73 us), computation_tp.23..45 +424.69 us (630.54 -> 1,055.23 us), lm_head convert_reduce_fusion +333.31 us (518.82 -> 852.13 us), copy-done +151.19 us (6.33 -> 157.52 us), and HBM-resident Mamba ssm_state fusions +43.71 us, while VMEM-resident TensorCore/MXU fusions (Mamba in_proj/out_proj, Attention fusions +0.53 us, router/topk) run at 1.000x unchanged speed. Meanwhile, the other 3 chips block in distributed_all_reduce for 1,740.15 us mean (+1,308.16 us delta; up to 2,325.2 us on Step 34 R3), while their slice-done wait drops -117.80 us (down to 7.7 us) as background prefetches finish during the barrier wait (6/11 slow cycles are isolated 1-chip HBM stalls; 5/11 have staggered secondary-chip HBM dips behind the 0-wait lead straggler; post-all_reduce lm_head skew adds up to 733.1 us next-step entry barrier-cores). [inferred] Sustaining 1,322.5 GB/s (80.7% avg / 95.2% peak HBM BW, 3.973 GB/step vs 968.8 GB/s in zero-jitter prefill) across 2 consecutive decode steps triggers a ~3.5-3.9 ms HBM bandwidth throttling/refresh window (~40-45% peak BW) every ~11.24 ms.",
+  "profiling_report_artifact": "<xprof-artifacts>/period3_tp_oscillation_report_final.md",
+  "xprof_version": "xprof 2.24.3",
+  "traces": [
+    {
+      "path": "<xprof-artifacts>/period3_tp/profile_bundle/plugins/profile/period3_tp",
+      "session_id": "period3_tp",
+      "label": "period3_tp_osl37",
+      "captured": true,
+      "read_duration_seconds": 79.08,
+      "coverage": {
+        "devices_traced": [
+          "nemotron-v6e_0:/device:TPU:0",
+          "nemotron-v6e_1:/device:TPU:0",
+          "nemotron-v6e_2:/device:TPU:0",
+          "nemotron-v6e_3:/device:TPU:0"
+        ],
+        "devices_with_op_events": [
+          "nemotron-v6e_0:/device:TPU:0",
+          "nemotron-v6e_1:/device:TPU:0",
+          "nemotron-v6e_2:/device:TPU:0",
+          "nemotron-v6e_3:/device:TPU:0"
+        ],
+        "op_event_counts": {
+          "nemotron-v6e_0:/device:TPU:0": 134519,
+          "nemotron-v6e_1:/device:TPU:0": 134519,
+          "nemotron-v6e_2:/device:TPU:0": 134519,
+          "nemotron-v6e_3:/device:TPU:0": 134519
+        },
+        "note": "All 4 TPU v6e chips (ranks 0..3) traced symmetrically across 1 chunked-dense prefill (ISL=1024) + 36 compiled decode steps (OSL=37 = 12 period-3 cycles): 134,519 TPU:0 'XLA Ops' occurrences per rank (178,687 total non-counter device plane occurrences per rank across XLA Ops, Async XLA Ops, XLA Modules, XLA TraceMe, and SparseCore; 43,641 VF_CHIP_*/COUNTER rows excluded). get_llo_analysis returned UNAVAILABLE (LLO_DATA_ABSENT)."
+      },
+      "hot_ops": [
+        {
+          "trace_name": "copy.3",
+          "hlo_op": "copy",
+          "source": "empty in trace",
+          "per_call_us": 566.78,
+          "fusion": null,
+          "fused_with": [],
+          "source_tool": "get_top_hlo_ops, get_hlo_neighborhood",
+          "note": "Prefill chunked-dense MoE weight layout copy (%copy.3 = bf16[128,2688,512]{1,2,0:T(8,128)(2,1)} copy(%param.3)) inside nemotron_fast_decode_L34_split0_fwd; runs only in prefill (0 occurrences in decode)."
+        },
+        {
+          "trace_name": "fusion.1",
+          "hlo_op": "fusion",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127133746-d93797/nemotron_fast_decode.py:38",
+          "per_call_us": 347.8,
+          "fusion": "fusion.1",
+          "fused_with": [
+            "fusion.2 (fusion)",
+            "fusion.4 (fusion)",
+            "convolution.3 (convolution)"
+          ],
+          "source_tool": "get_top_hlo_ops, get_hlo_neighborhood",
+          "note": "Prefill chunked-dense MoE down_proj contraction (%convolution.3, operand_precision={highest,highest}); source path reflects TorchInductor FX cache reuse from job-20261127133746-d93797. Zero variance across all 92x4 prefill calls (1.257-1.269 ms module span)."
+        },
+        {
+          "trace_name": "convert_multiply_fusion",
+          "hlo_op": "fusion",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127133746-d93797/nemotron_fast_decode.py:35",
+          "per_call_us": 289.6,
+          "fusion": "convert_multiply_fusion",
+          "fused_with": [
+            "fusion (fusion)",
+            "fusion.3 (fusion)",
+            "convolution.2 (convolution)",
+            "convert (convert)",
+            "relu.7 (broadcast)",
+            "convert.1 (convert)",
+            "relu.6 (maximum)",
+            "reduce-precision (reduce-precision)",
+            "mul.7 (multiply)",
+            "reduce-precision.1 (reduce-precision)",
+            "to_copy.4 (convert)",
+            "as_strided.10 (broadcast)",
+            "mul.6 (multiply)"
+          ],
+          "source_tool": "get_top_hlo_ops, get_hlo_neighborhood",
+          "note": "Prefill chunked-dense MoE up_proj + relu^2 + routing-weight multiply fusion inside nemotron_fast_decode_L34_split0_fwd."
+        },
+        {
+          "trace_name": "convert_reduce_fusion",
+          "hlo_op": "fusion",
+          "source": "empty in trace",
+          "per_call_us": 556.01,
+          "fusion": "convert_reduce_fusion",
+          "fused_with": [
+            "mm.774 (broadcast)",
+            "convert.2010 (convert)",
+            "convert.2011 (convert)",
+            "multiply.671 (multiply)",
+            "reduce-precision (reduce-precision)",
+            "convert.1801 (convert)",
+            "constant.28545.clone.1 (constant)",
+            "reduce.1718 (reduce)"
+          ],
+          "source_tool": "get_top_hlo_ops, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "Compiled decode lm_head projection (bf16[131072,2688] -> bf16[131072], 704.91 MB/step unsharded across ranks): 452.2 us/call on fast steps (1,558.7 GB/s = 95.2% peak HBM BW) vs 852.1 us/call mean (up to 1,667.5 us) on lead straggler slow steps (+333.3 us lead / +224.5 us 4-chip mean)."
+        },
+        {
+          "trace_name": "distributed_all_reduce.253",
+          "hlo_op": "all-reduce",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:510",
+          "per_call_us": 14.439,
+          "fusion": null,
+          "fused_with": [],
+          "source_tool": "get_top_hlo_ops, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "Representative of the 23 synchronous TP MoE all-reduces (%distributed_all_reduce.253..275, bf16[1,2688], RotatedPincerShortEmitter StrategyRing). Pure 23-layer ICI floor is ~173.0 us/step (~7.52 us/call) on the lead HBM straggler chip, while the 3 waiting chips block up to 2,325.2 us/step waiting for the straggler. (Raw metadata wrapper frame torch/_library/autograd.py:41 replaced by serving caller frame profile_period3_tp.py:510.)"
+        },
+        {
+          "trace_name": "slice-done.297",
+          "hlo_op": "slice-done",
+          "source": "empty in trace",
+          "per_call_us": 0.39,
+          "fusion": null,
+          "fused_with": [],
+          "source_tool": "query_events_db, analyze_async_overlap, get_graph_viewer, get_hlo_neighborhood",
+          "note": "Representative 4 MiB async HBM->VMEM weight prefetch completion (%slice-done.297 = s8[4194304]{0:T(1024)(128)(4,1)S(1)} slice-done(%slice-start.297)). Across all slice-done.* ops per decode step, self time jumps from 483.0 us to 1,215.7 us (+732.7 us) on the lead straggler chip while dropping from 260.3 us to 142.5 us (-117.8 us) on the 3 waiting chips."
+        },
+        {
+          "trace_name": "convert_reduce_fusion.1",
+          "hlo_op": "fusion",
+          "source": "empty in trace",
+          "per_call_us": 18.456,
+          "fusion": "convert_reduce_fusion.1",
+          "fused_with": [
+            "mm.775 (broadcast)",
+            "convert.2012 (convert)",
+            "convert.2013 (convert)",
+            "multiply.672 (multiply)",
+            "reduce-precision.1 (reduce-precision)",
+            "convert.1802 (convert)",
+            "constant.28545.clone.11 (constant)",
+            "reduce.1719 (reduce)"
+          ],
+          "source_tool": "query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "Representative Mamba-2 in_proj fusion (bf16[10304,2688]{1,0:T(8,128)(2,1)S(1)} in VMEM -> bf16[10304]): runs in 18.39 us on fast Step 1 vs 18.46 us on slow Step 9 (ratio 1.004x), proving VMEM-resident TensorCore/MXU execution is completely unthrottled during slow steps."
+        },
+        {
+          "trace_name": "computation_tp.23",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 28.8,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 0/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.69 us vs slow-peak 4-rank mean 33.49 us and lead-straggler mean 38.67 us (+11.98 us, 1.45x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.24",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 28.7,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 1/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.53 us vs slow-peak 4-rank mean 33.59 us and lead-straggler mean 38.6 us (+12.07 us, 1.45x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.25",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.42,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 2/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.65 us vs slow-peak 4-rank mean 35.74 us and lead-straggler mean 42.19 us (+15.54 us, 1.58x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.26",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.79,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 3/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.78 us vs slow-peak 4-rank mean 36.75 us and lead-straggler mean 43.36 us (+16.58 us, 1.62x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.27",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.4,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 4/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.71 us vs slow-peak 4-rank mean 38.74 us and lead-straggler mean 46.55 us (+19.84 us, 1.74x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.28",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.37,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 5/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.69 us vs slow-peak 4-rank mean 35.27 us and lead-straggler mean 41.29 us (+14.6 us, 1.55x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.29",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.48,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 6/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.65 us vs slow-peak 4-rank mean 35.85 us and lead-straggler mean 42.1 us (+15.45 us, 1.58x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.30",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.0,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 7/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.6 us vs slow-peak 4-rank mean 37.66 us and lead-straggler mean 45.22 us (+18.62 us, 1.7x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.31",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.12,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 8/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.61 us vs slow-peak 4-rank mean 37.77 us and lead-straggler mean 43.44 us (+16.82 us, 1.63x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.32",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 28.87,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 9/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.65 us vs slow-peak 4-rank mean 33.71 us and lead-straggler mean 41.07 us (+14.42 us, 1.54x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.33",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.19,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 10/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.45 us vs slow-peak 4-rank mean 35.06 us and lead-straggler mean 43.69 us (+17.24 us, 1.65x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.34",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.8,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 11/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.44 us vs slow-peak 4-rank mean 37.0 us and lead-straggler mean 47.63 us (+21.19 us, 1.8x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.35",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.4,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 12/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.67 us vs slow-peak 4-rank mean 38.19 us and lead-straggler mean 50.05 us (+23.39 us, 1.88x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.36",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 31.1,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 13/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.7 us vs slow-peak 4-rank mean 40.3 us and lead-straggler mean 54.29 us (+27.59 us, 2.03x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.37",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.71,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 14/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.63 us vs slow-peak 4-rank mean 35.97 us and lead-straggler mean 42.59 us (+15.96 us, 1.6x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.38",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.69,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 15/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.6 us vs slow-peak 4-rank mean 35.96 us and lead-straggler mean 42.38 us (+15.78 us, 1.59x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.39",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.15,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 16/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.62 us vs slow-peak 4-rank mean 37.11 us and lead-straggler mean 44.09 us (+17.47 us, 1.66x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.40",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 30.67,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 17/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.73 us vs slow-peak 4-rank mean 38.57 us and lead-straggler mean 46.79 us (+20.06 us, 1.75x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.41",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 31.82,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 18/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.42 us vs slow-peak 4-rank mean 42.84 us and lead-straggler mean 54.23 us (+27.81 us, 2.05x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.42",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 31.56,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 19/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.64 us vs slow-peak 4-rank mean 41.25 us and lead-straggler mean 47.0 us (+20.37 us, 1.76x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.43",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 31.41,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 20/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.96 us vs slow-peak 4-rank mean 40.15 us and lead-straggler mean 50.39 us (+23.43 us, 1.87x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.44",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 32.34,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 21/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 26.82 us vs slow-peak 4-rank mean 43.19 us and lead-straggler mean 55.72 us (+28.9 us, 2.08x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "computation_tp.45",
+          "hlo_op": "custom-call",
+          "source": "/tmp/tpu_agent_suite_jobs/job-20261127152531-ba456b/profile_period3_tp.py:393",
+          "source_file": "optim/profile_period3_tp.py",
+          "per_call_us": 29.34,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "bf16[1,2688]{1,0:T(2,128)(2,1)S(1)}",
+              "bf16[128,512,2688]{2,1,0:T(8,128)(2,1)}",
+              "bf16[128,2688,512]{2,1,0:T(8,128)(2,1)}",
+              "s32[6]{0:T(128)S(1)}",
+              "f32[6]{0:T(128)S(1)}"
+            ],
+            "outputs": [
+              "f32[1,2688]{1,0:T(1,128)S(1)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, get_hlo_stats, query_events_db, get_graph_viewer, get_hlo_neighborhood",
+          "note": "MoE layer 22/23 TP-sharded Pallas kernel (kernel_tp / computation_tp at profile_period3_tp.py:271, dispatched from FastShardedNemotronHExperts._forward_decode at profile_period3_tp.py:393; replaces torch_tpu wrapper frame pallas.py:1381). Fast-step mean 23.54 us vs slow-peak 4-rank mean 40.92 us and lead-straggler mean 53.87 us (+30.33 us, 2.29x). Operand 3 (s32[6]) holds top-6 routed expert indices; Operand 4 (f32[6]) holds routing weights."
+        },
+        {
+          "trace_name": "custom-call.23",
+          "hlo_op": "custom-call",
+          "source": "empty in trace",
+          "per_call_us": 1.816,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "u32[1,1]{1,0:T(1,128)}",
+              "u32[1,1]{1,0:T(1,128)}"
+            ],
+            "outputs": [
+              "s64[1,1]{1,0:T(1,128)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, query_events_db, get_hlo_neighborhood",
+          "note": "Compiler-generated X64Combine custom call packing greedy next_token int64 output; 1.83-1.90 us/step unchanged between fast and slow steps."
+        },
+        {
+          "trace_name": "custom-call.26",
+          "hlo_op": "custom-call",
+          "source": "empty in trace",
+          "per_call_us": 0.809,
+          "fusion": null,
+          "fused_with": [],
+          "call_shapes": {
+            "operands": [
+              "u32[1]{0:T(128)}",
+              "u32[1]{0:T(128)}"
+            ],
+            "outputs": [
+              "s64[1]{0:T(128)}"
+            ]
+          },
+          "source_tool": "get_top_hlo_ops, query_events_db, get_hlo_neighborhood",
+          "note": "Compiler-generated X64Combine custom call packing next_pos int64 scalar state; ~1.84 us/step unchanged between fast and slow steps."
+        }
+      ],
+      "metrics": {
+        "decode_step_ms_all36_mean": {
+          "value": 3.6898,
+          "source_tool": "query_events_db",
+          "unit": "ms",
+          "note": "Mean on-device duration of HLO Module:profile_period3_tp_L637_split0_fwd across all 36 steps and all 4 ranks (get_kpi_metrics reports '0.00' because no training step markers are emitted)."
+        },
+        "decode_step_ms_fast_2of3_mean": {
+          "value": 3.1851,
+          "source_tool": "query_events_db",
+          "unit": "ms",
+          "note": "4-rank mean on-device decode module duration across the 22 non-peak steps in steady-state Cycles 2..12 (3.0793 ms across the 17 unperturbed fast steps; 3.0038 ms min)."
+        },
+        "decode_step_ms_slow_1of3_mean": {
+          "value": 4.8629,
+          "source_tool": "query_events_db",
+          "unit": "ms",
+          "note": "4-rank mean on-device decode module duration across the 11 slow-peak steps (Steps 3, 7, 9, 12, 15, 18, 22, 25, 28, 31, 34) in Cycles 2..12 (4.9419 ms on lead straggler chip; 5.2420 ms max)."
+        },
+        "slow_minus_fast_on_device_module_delta_ms": {
+          "value": 1.6778,
+          "source_tool": "query_events_db",
+          "unit": "ms",
+          "note": "Computed as decode_step_ms_slow_1of3_mean - decode_step_ms_fast_2of3_mean (+1.7837 ms against the 17 unperturbed fast steps): 100.00% of the period-3 slow-step delta."
+        },
+        "inter_step_gap_us_fast_mean": {
+          "value": 7.68,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Mean TPU:0 gap (start_ns[s] - end_ns[s-1]) preceding the 22 steady-state 2-of-3 fast steps across all 4 ranks (range 7.55-7.91 us)."
+        },
+        "inter_step_gap_us_slow_mean": {
+          "value": 7.69,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Mean TPU:0 gap (start_ns[s] - end_ns[s-1]) preceding the 11 steady-state 1-of-3 slow-peak steps across all 4 ranks (range 7.57-7.88 us)."
+        },
+        "inter_step_gap_slow_minus_fast_delta_us": {
+          "value": 0.01,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Computed as inter_step_gap_us_slow_mean - inter_step_gap_us_fast_mean: 0.00% of the ~1.68-1.78 ms slow-step delta."
+        },
+        "slow_step_lead_straggler_all_reduce_us": {
+          "value": 217.74,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Mean 23-layer distributed_all_reduce self-time on the lead HBM straggler chip in slow-peak steps (171.8-178.2 us on 9/11 steps = ~0 us wait above the ~173.0 us ICI wire floor)."
+        },
+        "slow_step_waiting_3chips_all_reduce_us": {
+          "value": 1740.15,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Mean 23-layer distributed_all_reduce self-time on the 3 non-lead chips in slow-peak steps (+1,308.16 us delta vs 2-of-3 fast; up to 2,325.2 us on Step 34 R3)."
+        },
+        "slow_step_lead_straggler_hbm_ops_delta_us": {
+          "value": 1685.64,
+          "source_tool": "query_events_db",
+          "unit": "us",
+          "note": "Sum of slow-minus-fast growth on the lead straggler chip across slice-done (+732.74 us), computation_tp.23..45 (+424.69 us), lm_head (+333.31 us), copy-done (+151.19 us), and HBM Mamba SSM fusions (+43.71 us) = 96.8% of straggler step growth."
+        },
+        "duty_cycle_percent": {
+          "value": "81.9%",
+          "source_tool": "get_kpi_metrics",
+          "unit": "%"
+        },
+        "roofline_utilization": {
+          "value": "53.85%",
+          "source_tool": "get_kpi_metrics",
+          "unit": "%",
+          "provenance": "mixed",
+          "note": "Lower bound: 23 Pallas MoE custom calls (computation_tp.23..45) carry 0 FLOPs and 0 bytes in XLA's static cost model."
+        },
+        "mxu_utilization_percent": {
+          "value": null,
+          "source_tool": "get_kpi_metrics",
+          "unit": "%",
+          "tool_status": "unavailable",
+          "tool_reason": "Hardware performance counters were not captured or not reduced, or the device was nearly idle, so the MXU utilization is unknown. Do not report it as a measured 0%.",
+          "note": "get_kpi_metrics/get_overview report null (unavailable); get_kernel_utilization on nemotron-v6e_0 recovered 12.31% whole-session MXU utilization (prefill + decode combined)."
+        },
+        "peak_hbm_gib": {
+          "value": 19.9,
+          "source_tool": "get_kpi_metrics, get_memory_profile",
+          "unit": "GiB"
+        },
+        "llo_debug_status": {
+          "value": null,
+          "source_tool": "get_llo_analysis",
+          "tool_status": "UNAVAILABLE",
+          "tool_reason": "LLO_DATA_ABSENT",
+          "note": "Pallas custom calls are reported at the HLO op boundary from XLA Ops."
+        }
+      },
+      "levers": [
+        {
+          "kind": "sharding-overhead",
+          "summary": "Unsharded Mamba-2 + Full Attention weights & async HBM slice-done prefetches consume 1.254 ms/tok (34.0% of 36-step decode) and stream ~2.51 GB/tok per chip from HBM, driving the period-3 single-chip HBM bandwidth stalls (+732.7 us slice-done on straggler).",
+          "share_pct": 34.0,
+          "source_tool": "query_events_db, get_top_hlo_ops, analyze_async_overlap",
+          "phase": "decode",
+          "pct_of_roofline": 80.7,
+          "next_step": "Shard Mamba-2 (in_proj/conv1d/SSM/out_proj by heads/groups) and Full Attention (q/k/v/o_proj by KV heads) 4-way across TP ranks to cut dense HBM weight traffic 4x (~2.51 -> ~0.63 GB/tok) and eliminate period-3 HBM bandwidth saturation."
+        },
+        {
+          "kind": "kernel-block",
+          "summary": "23-layer TP Pallas MoE custom-call (computation_tp.23..45) averages 0.692 ms/tok (18.8% of decode: 0.610 ms/tok on fast steps vs 1.055 ms/tok on slow-step straggler due to concurrent HBM contention).",
+          "share_pct": 18.76,
+          "source_tool": "query_events_db, get_top_hlo_ops, get_hlo_stats",
+          "phase": "decode",
+          "pct_of_roofline": 85.7,
+          "trace_name": "computation_tp.23",
+          "source_file": "optim/profile_period3_tp.py",
+          "next_step": "Keep computation_tp at 32 MiB VMEM cap (already 85.7% peak HBM BW uncontended at 23.5 us/layer); removing concurrent Mamba/Attention slice-start HBM prefetches via 4-way TP dense sharding recovers its ~0.54 ms/tok uncontended floor."
+        },
+        {
+          "kind": "load-imbalance",
+          "summary": "Period-3 HBM straggler barrier wait inside 23 synchronous distributed_all_reduce ops averages 0.657 ms/tok across 36 steps (17.8% of decode; 1.740 ms/tok on waiting chips in slow-peak steps vs 0.173 ms pure ICI wire floor).",
+          "share_pct": 17.81,
+          "source_tool": "query_events_db, get_top_hlo_ops",
+          "phase": "decode",
+          "next_step": "Eliminate the upstream per-chip HBM saturation (~3.97 -> ~1.57 GB/tok via TP dense + vocab sharding) so individual chips stop entering ~3.8 ms HBM bandwidth throttling windows and stalling peers at distributed_all_reduce."
+        },
+        {
+          "kind": "sharding-overhead",
+          "summary": "Unsharded lm_head projection (convert_reduce_fusion, bf16[131072,2688] = 704.91 MB/step) averages 0.556 ms/tok (15.1% of decode: 0.452 ms fast vs 0.852 ms straggler slow) and causes up to 0.733 ms next-step barrier-cores skew.",
+          "share_pct": 15.07,
+          "source_tool": "query_events_db, get_top_hlo_ops, get_roofline_model",
+          "phase": "decode",
+          "pct_of_roofline": 95.2,
+          "next_step": "Shard lm_head 4-way across vocabulary ([32768, 2688] = 176.2 MB/chip) with local argmax + 4-chip scalar all-gather to save ~0.34 ms/tok clean and ~0.64 ms/tok on slow steps."
+        }
+      ],
+      "tool_outputs": [
+        {
+          "tool": "get_overview",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_overview.json"
+        },
+        {
+          "tool": "get_kpi_metrics",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_kpi_metrics.json"
+        },
+        {
+          "tool": "get_step_trace",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_step_trace.json"
+        },
+        {
+          "tool": "get_roofline_model",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_roofline_model.json"
+        },
+        {
+          "tool": "get_top_hlo_ops",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_top_hlo_ops_all_full.json"
+        },
+        {
+          "tool": "get_hlo_stats",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_hlo_stats_all.json"
+        },
+        {
+          "tool": "get_kernel_stats",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_kernel_stats.json"
+        },
+        {
+          "tool": "get_kernel_utilization",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_kernel_utilization_rank0.json"
+        },
+        {
+          "tool": "get_llo_analysis",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_llo_analysis_rank0.json"
+        },
+        {
+          "tool": "get_llo_static_analysis",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_llo_static_list_ops.json"
+        },
+        {
+          "tool": "analyze_async_overlap",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/analyze_async_overlap.json"
+        },
+        {
+          "tool": "get_graph_viewer",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/graph_viewer_decode_long_txt.json"
+        },
+        {
+          "tool": "get_hlo_neighborhood",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/nbr_computation_tp_23.json"
+        },
+        {
+          "tool": "get_hlo_neighborhood",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/nbr_decode_lm_head.json"
+        },
+        {
+          "tool": "get_hlo_neighborhood",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/nbr_decode_all_reduce_253.json"
+        },
+        {
+          "tool": "get_hlo_neighborhood",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/nbr_decode_slice_done_297.json"
+        },
+        {
+          "tool": "list_xplane_events",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/list_xplane_events_r1_248_285ms_full.json"
+        },
+        {
+          "tool": "get_memory_profile",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_memory_profile_rank0.json"
+        },
+        {
+          "tool": "create_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_rank0.parquet"
+        },
+        {
+          "tool": "events_db_info",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_db_info_rank0.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_steps_rank0.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_ops_rank0.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_barrier_cores_rank0.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_host_decode_rank0.json"
+        },
+        {
+          "tool": "get_memory_profile",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_memory_profile_rank1.json"
+        },
+        {
+          "tool": "create_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_rank1.parquet"
+        },
+        {
+          "tool": "events_db_info",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_db_info_rank1.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_steps_rank1.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_ops_rank1.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_barrier_cores_rank1.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_host_decode_rank1.json"
+        },
+        {
+          "tool": "get_memory_profile",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_memory_profile_rank2.json"
+        },
+        {
+          "tool": "create_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_rank2.parquet"
+        },
+        {
+          "tool": "events_db_info",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_db_info_rank2.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_steps_rank2.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_ops_rank2.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_barrier_cores_rank2.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_host_decode_rank2.json"
+        },
+        {
+          "tool": "get_memory_profile",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/get_memory_profile_rank3.json"
+        },
+        {
+          "tool": "create_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_rank3.parquet"
+        },
+        {
+          "tool": "events_db_info",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/events_db_info_rank3.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_steps_rank3.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_decode_ops_rank3.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_barrier_cores_rank3.json"
+        },
+        {
+          "tool": "query_events_db",
+          "artifact": "<xprof-artifacts>/tool_outputs_period3_tp/v1/q_host_decode_rank3.json"
+        }
+      ]
+    }
+  ]
+}

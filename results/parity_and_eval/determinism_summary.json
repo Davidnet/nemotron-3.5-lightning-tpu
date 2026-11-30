@@ -1,0 +1,14 @@
+{
+  "n_tokens": 3073,
+  "runA_tf": "3028/3073 (98.536%)",
+  "runB_tf": "3028/3073 (98.536%)",
+  "runA_rms": 0.19862,
+  "runB_rms": 0.19862,
+  "runA_max_abs": 6.46875,
+  "runB_max_abs": 6.46875,
+  "token_disagreements": 0,
+  "full_record_diffs": 0,
+  "bit_identical_tokens": true,
+  "bit_identical_records_and_logits": true,
+  "mcnemar_exact_p": 1.0
+}

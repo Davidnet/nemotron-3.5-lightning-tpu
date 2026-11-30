@@ -1,0 +1,92 @@
+{
+  "model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "accelerator": "v6e-4",
+  "world_size": 4,
+  "moe_mode": "tp",
+  "max_cache_len": 8320,
+  "tcmalloc_loaded": true,
+  "rank0_pinned_physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "precision": "ROUTER_ONLY_HIGHEST",
+  "prefill_highest": false,
+  "conv_state_fp32": true,
+  "torchinductor_cache_dir": "/mnt/data/inductor_cache/s2_ttft8k_1795922833",
+  "optimizations": [
+    "torch.compile(backend='tpu', dynamic=False, fullgraph=True)",
+    "torch.tpu.distributed.spmd_safe",
+    "static_kv_and_mamba2_cache_8320",
+    "pallas_tp_sparse_moe_decode_k02_iter5",
+    "4tap_conv1d_and_zero_dup_gqa_einsum"
+  ],
+  "gate1_pass": null,
+  "gate1_autoregressive_token_match": null,
+  "gate1_autoregressive_exact_prompts": null,
+  "gate1_teacher_forced_top1_match": null,
+  "gate1_teacher_forced_top1_pct": null,
+  "gate1_expert_coverage": null,
+  "gate1_prompts": null,
+  "gate1_elapsed_s": 0.0,
+  "gate2_sanity": {
+    "known_answer": {
+      "tokens": 2,
+      "latency_s": 25.98,
+      "text": "Paris"
+    },
+    "math_off": {
+      "tokens": 64,
+      "latency_s": 0.71,
+      "text": "To find the average speed, you divide the total distance traveled by the total time taken.\n\n**Formula:**\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**Calculation:**\n$$ \\text{Average Speed} = \\frac{240 \\text{"
+    },
+    "logic_on": {
+      "tokens": 128,
+      "latency_s": 0.78,
+      "text": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User asks: \"Which is heavier: a kilogram of steel or a kilogram of feathers?\"\n   - Key elements: \"kilogram of steel\" vs \"kilogram of feathers\"\n   - Both are specified as \"a kilogram\", meaning same mass\n\n2.  **Identify the Core Concept:**\n   - This is a classic riddle/trick question based on the difference between mass and weight/density/volume.\n   - Both are 1 kg, so they have the same mass.\n   - However, steel is much denser than feathers,"
+    }
+  },
+  "peak_hbm_and_moe": {
+    "isl": 8192,
+    "peak_hbm": {
+      "max_used_gib": 23.04,
+      "min_free_gib": 8.2,
+      "total_gib": 31.24,
+      "samples": 3
+    },
+    "moe_prefill_ms_sum": 564.15,
+    "moe_layers_timed": 23
+  },
+  "shapes": {
+    "isl8192_osl16_c1": {
+      "isl": 8192,
+      "osl": 16,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 1001.13,
+      "tpot_p50_ms": 3.75,
+      "itl_p50_ms": 3.21,
+      "itl_p99_ms": 5.1,
+      "e2el_p50_ms": 1058.09,
+      "prefill_tok_s": 8182.78,
+      "output_tok_s_per_user": 266.64,
+      "total_tokens_per_s": 7757.37,
+      "nosync_e2el_p50_ms": 1062.14,
+      "nosync_implied_tpot_ms": 4.07,
+      "nosync_tok_s_per_user": 245.85
+    }
+  }
+}

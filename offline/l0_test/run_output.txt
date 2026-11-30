@@ -1,0 +1,130 @@
+W1127 23:46:30.200000 26703 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `mamba_chunk_scan_combined` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `selective_state_update` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+l0_test.py:650: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:821.)
+  rel = float(d.max() / da.abs().max().clamp_min(1e-300))
+transformers 5.24.1  torch 2.15.0  device=cpu
+prompt tokens: 625
+
+== config
+  layer_pattern (M=mamba,E=moe,*=attn): MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME
+  L0: linear_attention
+  L1: moe
+  chunk_size: 128
+  n_groups: 8
+  conv_kernel: 4
+  mamba_num_heads: 64
+  mamba_head_dim: 64
+  ssm_state_size: 128
+  hidden_size: 2688
+  config.time_step_limit: [0.0, inf]
+  config.time_step_min: 0.001
+  config.time_step_max: 0.1
+  config.time_step_floor: 0.0001
+  mixer.time_step_limit (HF native, effective): [0.001, inf]
+  gated_norm: NemotronHRMSNormGated(group_size=512, eps=1e-05); y*silu(z) then group-RMSNorm (norm_before_gate=False)
+  mamba_hidden_act: silu
+  use_conv_bias: True
+  use_bias: False
+  mamba_ssm_cache_dtype: float32
+  router: sigmoid, top6 of 128, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=2.5
+  shards_downloaded: ['model-00001-of-00014.safetensors']
+  tensors_loaded: 13
+  fp64 variant: rewrote 9 '.float()' and 10 'torch.float32' in the HF file
+
+== dt after softplus (L0, real prompt)
+  frac_(token,head)_softplus_dt_below_time_step_min: 0.1265
+  frac_tokens_with_any_head_below: 1.0
+  heads_ever_below: 11
+  heads_always_below: 3
+  min_softplus_dt: 3.832153338103478e-06
+
+== running paths ...
+   done (153s)
+
+== code paths executed
+  implementations: {'causal_conv1d_fn': 'transformers.models.nemotron_h._modeling_nemotron_h_fp64.causal_conv1d_fn', 'causal_conv1d_update': 'transformers.models.nemotron_h._modeling_nemotron_h_fp64.causal_conv1d_update', 'mamba2_chunk_scan': 'transformers.models.nemotron_h._modeling_nemotron_h_fp64.mamba2_chunk_scan', 'mamba2_selective_state_update': 'transformers.models.nemotron_h._modeling_nemotron_h_fp64.mamba2_selective_state_update', 'mamba2_split_conv1d_scan_combined': 'transformers.models.nemotron_h._modeling_nemotron_h_fp64.mamba2_split_conv1d_scan_combined'}
+  calls_per_path(fp32 stock): {'A': {'causal_conv1d_fn': 1, 'causal_conv1d_update': 0, 'mamba2_chunk_scan': 1, 'mamba2_selective_state_update': 0, 'mamba2_split_conv1d_scan_combined': 0}, 'B': {'causal_conv1d_fn': 1, 'causal_conv1d_update': 561, 'mamba2_chunk_scan': 1, 'mamba2_selective_state_update': 561, 'mamba2_split_conv1d_scan_combined': 0}, 'C': {'causal_conv1d_fn': 0, 'causal_conv1d_update': 625, 'mamba2_chunk_scan': 0, 'mamba2_selective_state_update': 625, 'mamba2_split_conv1d_scan_combined': 0}}
+  mamba_ssm_installed: False
+  causal_conv1d_installed: False
+  kernels_installed: False
+
+== step 3: per-position mixer-output diffs (rel = ||d||/||ref|| per position; B compared on decode positions >= 64)
+  fp64: B vs A                                 max_abs 9.21e-02  max_rel 2.78e-01  med_rel 1.2e-01 | [64-127] 2.2e-01 [128-255] 2.8e-01 [256-511] 2.2e-01 [512-624] 1.6e-01
+  fp64: B vs A (prefill 0-63)                  max_abs 4.44e-16  max_rel 6.27e-16  med_rel 3.4e-16 | [0-63] 6.3e-16
+  fp64: C vs A                                 max_abs 2.36e-01  max_rel 5.02e-01  med_rel 2.4e-01 | [0-63] 5.0e-01 [64-127] 4.7e-01 [128-255] 4.6e-01 [256-511] 4.0e-01 [512-624] 3.2e-01
+  fp64_stockHF: B vs A                         max_abs 9.21e-02  max_rel 2.78e-01  med_rel 1.2e-01 | [64-127] 2.2e-01 [128-255] 2.8e-01 [256-511] 2.2e-01 [512-624] 1.6e-01
+  fp64_stockHF: B vs A (prefill 0-63)          max_abs 0.00e+00  max_rel 0.00e+00  med_rel 0.0e+00 | [0-63] 0.0e+00
+  fp64_stockHF: C vs A                         max_abs 2.36e-01  max_rel 5.02e-01  med_rel 2.4e-01 | [0-63] 5.0e-01 [64-127] 4.7e-01 [128-255] 4.6e-01 [256-511] 4.0e-01 [512-624] 3.2e-01
+  fp32: B vs A                                 max_abs 9.21e-02  max_rel 2.78e-01  med_rel 1.2e-01 | [64-127] 2.2e-01 [128-255] 2.8e-01 [256-511] 2.2e-01 [512-624] 1.6e-01
+  fp32: B vs A (prefill 0-63)                  max_abs 0.00e+00  max_rel 0.00e+00  med_rel 0.0e+00 | [0-63] 0.0e+00
+  fp32: C vs A                                 max_abs 2.36e-01  max_rel 5.02e-01  med_rel 2.4e-01 | [0-63] 5.0e-01 [64-127] 4.7e-01 [128-255] 4.6e-01 [256-511] 4.0e-01 [512-624] 3.2e-01
+  fp64_fix_limit0: B vs A                      max_abs 4.33e-15  max_rel 5.72e-15  med_rel 2.2e-15 | [64-127] 4.0e-15 [128-255] 4.2e-15 [256-511] 5.7e-15 [512-624] 4.9e-15
+  fp64_fix_limit0: B vs A (prefill 0-63)       max_abs 4.44e-16  max_rel 5.38e-16  med_rel 3.2e-16 | [0-63] 5.4e-16
+  fp64_fix_limit0: C vs A                      max_abs 5.00e-15  max_rel 5.71e-15  med_rel 2.2e-15 | [0-63] 5.3e-15 [64-127] 4.1e-15 [128-255] 4.2e-15 [256-511] 5.7e-15 [512-624] 4.7e-15
+  fp64_fix_clamp_rec: B vs A                   max_abs 5.33e-15  max_rel 5.43e-15  med_rel 2.2e-15 | [64-127] 4.1e-15 [128-255] 4.4e-15 [256-511] 5.4e-15 [512-624] 4.7e-15
+  fp64_fix_clamp_rec: B vs A (prefill 0-63)    max_abs 4.44e-16  max_rel 6.27e-16  med_rel 3.4e-16 | [0-63] 6.3e-16
+  fp64_fix_clamp_rec: C vs A                   max_abs 5.44e-15  max_rel 5.43e-15  med_rel 2.2e-15 | [0-63] 4.0e-15 [64-127] 4.0e-15 [128-255] 4.3e-15 [256-511] 5.4e-15 [512-624] 4.8e-15
+  fp32_fix_limit0: B vs A                      max_abs 2.50e-06  max_rel 3.09e-06  med_rel 1.2e-06 | [64-127] 2.3e-06 [128-255] 2.6e-06 [256-511] 2.5e-06 [512-624] 3.1e-06
+  fp32_fix_limit0: B vs A (prefill 0-63)       max_abs 0.00e+00  max_rel 0.00e+00  med_rel 0.0e+00 | [0-63] 0.0e+00
+  fp32_fix_limit0: C vs A                      max_abs 2.50e-06  max_rel 3.08e-06  med_rel 1.2e-06 | [0-63] 2.4e-06 [64-127] 2.3e-06 [128-255] 2.6e-06 [256-511] 2.5e-06 [512-624] 3.1e-06
+  -- referee: naive sequential fp64 scan, from the math
+  HF A (chunked) vs naive[dt clamp min=0.001]  max_abs 8.88e-16  max_rel 1.55e-15  med_rel 5.8e-16 | [0-63] 7.7e-16 [64-127] 7.4e-16 [128-255] 1.1e-15 [256-511] 1.4e-15 [512-624] 1.6e-15
+  HF A (chunked) vs naive[no clamp]            max_abs 2.36e-01  max_rel 7.32e-01  med_rel 2.7e-01 | [0-63] 7.3e-01 [64-127] 6.2e-01 [128-255] 6.1e-01 [256-511] 5.0e-01 [512-624] 3.8e-01
+  HF B (recurrent) vs naive[no clamp]          max_abs 2.21e-01  max_rel 7.32e-01  med_rel 1.7e-01 | [0-63] 7.3e-01 [64-127] 6.0e-01 [128-255] 5.3e-01 [256-511] 3.3e-01 [512-624] 2.8e-01
+  HF C (recurrent) vs naive[no clamp]          max_abs 5.00e-15  max_rel 5.93e-15  med_rel 2.2e-15 | [0-63] 5.3e-15 [64-127] 4.0e-15 [128-255] 4.4e-15 [256-511] 5.9e-15 [512-624] 4.5e-15
+  HF C (recurrent) vs naive[dt clamp min=0.001] max_abs 2.36e-01  max_rel 5.02e-01  med_rel 2.4e-01 | [0-63] 5.0e-01 [64-127] 4.7e-01 [128-255] 4.6e-01 [256-511] 4.0e-01 [512-624] 3.2e-01
+  fix limit0: HF A vs naive[no clamp]          max_abs 6.66e-16  max_rel 9.44e-16  med_rel 4.8e-16 | [0-63] 6.1e-16 [64-127] 7.1e-16 [128-255] 9.3e-16 [256-511] 9.4e-16 [512-624] 7.8e-16
+
+== step 4: L1 router top-6 agreement vs path A of the same run (all positions; B also decode-only)
+  fp64                   B/A exact 0.603 overlap 0.9205 | B/A decode exact 0.558 | C/A exact 0.430 overlap 0.8824
+  fp64_stockHF           B/A exact 0.603 overlap 0.9205 | B/A decode exact 0.558 | C/A exact 0.430 overlap 0.8824
+  fp32                   B/A exact 0.603 overlap 0.9205 | B/A decode exact 0.558 | C/A exact 0.430 overlap 0.8824
+  fp64_fix_limit0        B/A exact 1.000 overlap 1.0000 | B/A decode exact 1.000 | C/A exact 1.000 overlap 1.0000
+  fp64_fix_clamp_rec     B/A exact 1.000 overlap 1.0000 | B/A decode exact 1.000 | C/A exact 1.000 overlap 1.0000
+  fp32_fix_limit0        B/A exact 1.000 overlap 1.0000 | B/A decode exact 1.000 | C/A exact 1.000 overlap 1.0000
+  noise floor fp32-A vs fp64-A: exact 1.000
+  fp64 A vs naive[no clamp]      exact 0.430 overlap 0.8824
+  fp64 B vs naive[no clamp]      exact 0.576 overlap 0.9168
+  fp64 A vs naive[clamp]         exact 1.000 overlap 1.0000
+
+== step 6: bisection inside the mixer (fp64, A vs B on decode positions)
+  in_proj (zxBCdt)                         max_abs 1.492e-13   rel 2.21e-15
+  conv1d+silu out                          max_abs 4.952e-14   rel 1.38e-15
+  x (SSM input)                            max_abs 4.952e-14   rel 1.38e-15
+  B                                        max_abs 3.464e-14   rel 4.42e-15
+  C                                        max_abs 2.753e-14   rel 3.99e-15
+  dt raw (pre-softplus)                    max_abs 5.507e-14   rel 2.04e-15
+  dt effective (softplus+bias+limit)       max_abs 9.952e-04   rel 2.70e-05   <-- FIRST DIVERGENCE
+  SSM scan out y (incl. D skip)            max_abs 7.323e-01   rel 5.98e-05
+  gated RMSNorm out                        max_abs 1.312e-01   rel 2.82e-01
+  out_proj out                             max_abs 9.206e-02   rel 7.16e-02
+  dt detail: {'frac_(token,head)_dt_differs': 0.12703319964349377, 'A_dt_where_differs_unique': [0.001], 'B_dt_where_differs_min': 4.7768985732990346e-06, 'all_differences_are_A=time_step_min_and_B<time_step_min': True}
+
+== step 5: BF16 precision attribution (router agreement of recurrent path B vs fp64 chunked A)
+  -- clamp-consistent mixer (time_step_limit=(0,inf)), positions >= 64; reference = fp64 chunked
+  fixed | fp32 baseline (weights are bf16 in checkpoint)     exact 1.000  overlap 1.0000
+  fixed | + weights in BF16  (no-op: checkpoint already bf16) exact 1.000  overlap 1.0000
+  fixed | + activations: mixer input x in BF16               exact 0.995  overlap 0.9991
+  fixed | + activations: in_proj output in BF16              exact 0.996  overlap 0.9994
+  fixed | + activations: conv1d+silu output in BF16          exact 0.995  overlap 0.9991
+  fixed | + dBx increment in BF16                            exact 0.995  overlap 0.9991
+  fixed | + conv state stored in BF16                        exact 0.989  overlap 0.9982
+  fixed | + scan output y in BF16 (readout)                  exact 0.993  overlap 0.9988
+  fixed | all of the above                                   exact 0.984  overlap 0.9973
+  fixed | full BF16 module (stock HF dtype handling), B      exact 0.977  overlap 0.9961
+  fixed | full BF16 module, chunked A                        exact 0.984  overlap 0.9973
+  -- stock HF mixer (chunked clamps dt>=0.001, recurrent does not) = TPU analog
+  stock | fp32, B                                            exact 0.558  overlap 0.9115
+  stock | full BF16 module, B (TPU decode analog)            exact 0.554  overlap 0.9118
+  stock | full BF16 module, chunked A (TPU chunked-BF16 analog) exact 0.988  overlap 0.9979
+
+====================================================================================================
+fp64 B vs A max_rel 2.78e-01   C vs A 5.02e-01   (expected ~1e-12 if equivalent)
+with mixer.time_step_limit=config.time_step_limit: B vs A 5.72e-15  C vs A 5.71e-15
+L1 router exact 6/6 B vs A: stock fp32 0.558  fixed fp32 1.000
+VERDICT: MISMATCH (algorithmic): chunked path clamps dt >= time_step_min, recurrent path does not
+====================================================================================================

@@ -1,0 +1,35 @@
+{
+  "name": "test_sparse_moe_prefill",
+  "script": "test_sparse_moe_prefill.py",
+  "returncode": 0,
+  "elapsed_s": 22.76,
+  "stdout_lines": [
+    "[prefill dtype=float32  T= 256] max_abs=5.588e-08 (rel=6.458e-07, scale=0.087), gmm_ms=0.000 ms/layer",
+    "[prefill dtype=bfloat16 T= 256] max_abs=2.810e-04 (rel=3.244e-03, scale=0.087), gmm_ms=0.592 ms/layer",
+    "[prefill dtype=bfloat16 T=2048] max_abs=2.899e-04 (rel=2.863e-03, scale=0.101), gmm_ms=1.514 ms/layer",
+    "[decode Pallas k02/iter5 unified layout] max_abs=1.717e-04 (rel=4.428e-03)",
+    "ALL_SPARSE_MOE_PREFILL_TESTS_PASSED"
+  ],
+  "stderr_tail": [
+    "I0000 00:00:1795979665.952077   76928 libtpu_version.cc:63] Setting libtpu version to: 0.0.53.2",
+    "/mnt/data/venvs/tpu_venv/lib/python3.12/site-packages/torch_tpu/__init__.py:40: UserWarning: //TorchTpu/Performance/TcMalloc// tcmalloc is not loaded; TorchTPU host performance may be degraded due to glibc ptmalloc contention. Preload libtcmalloc before starting Python (e.g. LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4), or set PYTHONWARNINGS=\"ignore://TorchTpu/Performance/TcMalloc/\" to suppress this warning.",
+    "  _tcmalloc_check.check_tcmalloc()",
+    "I0000 00:00:1795979666.505480   76928 pjrt_api.cc:168] The PJRT plugin has PJRT API version 0.117. The framework PJRT API version is 0.117.",
+    "I0000 00:00:1795979667.764740   76928 pjrt_c_api_client.cc:188] PjRtCApiClient created.",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/test_sparse_moe_prefill.py:82: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// 'Precision' is experimental and subject to change: StableHLO precision configuration.",
+    "  with torch.tpu.precision(torch.tpu.Precision.HIGHEST):",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/test_sparse_moe_prefill.py:82: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// precision is experimental and subject to change: Op precision context manager.",
+    "  with torch.tpu.precision(torch.tpu.Precision.HIGHEST):",
+    "I0000 00:00:1795979670.300358   77404 compilation_cache_utils.cc:220] Tier-3 compilation cache root directory: ",
+    "I0000 00:00:1795979670.300381   77404 tier2_compilation_cache.cc:81] Tier-2 compilation cache is disabled for world size 1.",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/pallas_moe_decode.py:630: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// jax_op is experimental and subject to change: torch.tpu.pallas.jax_op is experimental and subject to change.",
+    "  _PALLAS_MOE_TP_DECODE_OP = torch.tpu.pallas.jax_op(",
+    "I0000 00:00:1795979684.255063   76928 compilation_cache.cc:356] Compilation cache evicted.",
+    "I0000 00:00:1795979684.255131   76928 compilation_cache.cc:211] CompilationCache final stats: num_cache_reqs=79",
+    "num_cache_hits=16 {20.2%}",
+    "num_compilations=63",
+    "num_unbounded_dynamic_hits=0",
+    "peak_compilation_memory_bytes=unknown",
+    ""
+  ]
+}

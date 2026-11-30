@@ -1,0 +1,93 @@
+{
+  "model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "accelerator": "v6e-4",
+  "world_size": 4,
+  "moe_mode": "tp",
+  "tcmalloc_loaded": true,
+  "rank0_pinned_physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "precision": "HIGHEST_FULL_PREFILL",
+  "prefill_highest": true,
+  "optimizations": [
+    "torch.compile(backend='tpu', dynamic=False, fullgraph=True)",
+    "torch.tpu.distributed.spmd_safe",
+    "static_kv_and_mamba2_cache_2048",
+    "pallas_tp_sparse_moe_decode_k02_iter5",
+    "4tap_conv1d_and_zero_dup_gqa_einsum"
+  ],
+  "gate1_pass": null,
+  "gate1_autoregressive_token_match": null,
+  "gate1_autoregressive_exact_prompts": null,
+  "gate1_teacher_forced_top1_match": null,
+  "gate1_teacher_forced_top1_pct": null,
+  "gate1_expert_coverage": null,
+  "gate1_prompts": null,
+  "gate1_elapsed_s": 0.0,
+  "gate2_sanity": {
+    "known_answer": {
+      "tokens": 2,
+      "latency_s": 10.9,
+      "text": "Paris"
+    },
+    "math_off": {
+      "tokens": 64,
+      "latency_s": 0.79,
+      "text": "To find the average speed, you divide the total distance traveled by the total time taken.\n\n**Formula:**\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**Calculation:**\n$$ \\text{Average Speed} = \\frac{240 \\text{"
+    },
+    "logic_on": {
+      "tokens": 128,
+      "latency_s": 0.86,
+      "text": "Here's a thinking process:\n\n1.  **Analyze User Input:** \n   - User asks: \"Which is heavier: a kilogram of steel or a kilogram of feathers?\"\n   - Key elements: \"kilogram of steel\" vs \"kilogram of feathers\"\n   - Both are specified as \"a kilogram\", meaning same mass.\n\n2.  **Identify the Trick/Concept:** \n   - This is a classic riddle based on the difference between mass and volume/density.\n   - Both are 1 kg, so they have the same mass/weight (assuming same gravitational field).\n   - The trick"
+    }
+  },
+  "shapes": {
+    "isl1024_osl128_c1": {
+      "isl": 1024,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 221.14,
+      "tpot_p50_ms": 3.76,
+      "itl_p50_ms": 3.57,
+      "itl_p99_ms": 5.17,
+      "e2el_p50_ms": 698.89,
+      "output_tok_s_per_user": 266.12,
+      "total_tokens_per_s": 1648.32,
+      "nosync_e2el_p50_ms": 698.89,
+      "nosync_implied_tpot_ms": 3.76,
+      "nosync_tok_s_per_user": 265.83
+    },
+    "isl1920_osl128_c1": {
+      "isl": 1920,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 401.56,
+      "tpot_p50_ms": 3.76,
+      "itl_p50_ms": 3.51,
+      "itl_p99_ms": 5.18,
+      "e2el_p50_ms": 880.24,
+      "output_tok_s_per_user": 265.71,
+      "total_tokens_per_s": 2326.64,
+      "nosync_e2el_p50_ms": 881.53,
+      "nosync_implied_tpot_ms": 3.78,
+      "nosync_tok_s_per_user": 264.6
+    }
+  }
+}

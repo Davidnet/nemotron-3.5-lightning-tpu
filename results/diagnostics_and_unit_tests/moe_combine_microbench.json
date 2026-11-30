@@ -1,0 +1,19 @@
+{
+  "name": "l2_moe_combine_microbench",
+  "scripts": [
+    "bench_l2_combine.py",
+    "bench_l2_optd.py"
+  ],
+  "returncode": 0,
+  "elapsed_s": 29.9,
+  "bench_l2_combine_stdout": [
+    "  baseline (f32[N,K,H])     :   580.0 us/layer (92x=53.36 ms on 8K) | max_diff=0.000e+00 | deterministic=True",
+    "  optA_index_add_f32        :   620.8 us/layer (92x=57.11 ms on 8K) | max_diff=8.941e-08 | deterministic=True",
+    "  optB_bf16_einsum_f32      :   564.1 us/layer (92x=51.90 ms on 8K) | max_diff=0.000e+00 | deterministic=True",
+    "  optC_bf16_unroll6_f32     :   375.1 us/layer (92x=34.51 ms on 8K) | max_diff=1.192e-07 | deterministic=True"
+  ],
+  "bench_l2_optd_stdout": [
+    "  optC_unroll6          :   375.2 us/layer (92x=34.52 ms) | diff=0.000e+00 | det=True",
+    "  optD_per_slot_gather  :   355.1 us/layer (92x=32.67 ms) | diff=0.000e+00 | det=True"
+  ]
+}

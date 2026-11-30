@@ -1,0 +1,80 @@
+{
+  "model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "accelerator": "v6e",
+  "world_size": 4,
+  "precision": "HIGHEST",
+  "num_warmups": 1,
+  "num_prompts": 5,
+  "ignore_eos": true,
+  "temperature": 0.0,
+  "shapes": {
+    "isl1024_osl128_c1": {
+      "isl": 1024,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_ms": {
+        "mean": 221.11,
+        "p50": 218.22,
+        "p90": 231.12,
+        "p99": 232.34
+      },
+      "tpot_ms": {
+        "mean": 142.2,
+        "p50": 143.0,
+        "p90": 143.53,
+        "p99": 143.56
+      },
+      "itl_ms": {
+        "mean": 142.2,
+        "p50": 141.47,
+        "p90": 147.35,
+        "p99": 157.15
+      },
+      "e2el_ms": {
+        "mean": 18283.36,
+        "p50": 18392.65,
+        "p90": 18457.6,
+        "p99": 18467.02
+      },
+      "output_tokens_per_s": 7.0,
+      "total_tokens_per_s": 63.01,
+      "output_tokens_per_s_per_user": 7.03,
+      "requests_per_s": 0.0547
+    },
+    "isl1920_osl128_c1": {
+      "isl": 1920,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_ms": {
+        "mean": 361.3,
+        "p50": 361.3,
+        "p90": 361.89,
+        "p99": 362.19
+      },
+      "tpot_ms": {
+        "mean": 141.86,
+        "p50": 141.85,
+        "p90": 143.23,
+        "p99": 143.45
+      },
+      "itl_ms": {
+        "mean": 141.86,
+        "p50": 141.17,
+        "p90": 146.9,
+        "p99": 154.15
+      },
+      "e2el_ms": {
+        "mean": 18380.38,
+        "p50": 18378.2,
+        "p90": 18555.29,
+        "p99": 18582.62
+      },
+      "output_tokens_per_s": 6.96,
+      "total_tokens_per_s": 111.42,
+      "output_tokens_per_s_per_user": 7.05,
+      "requests_per_s": 0.0544
+    }
+  }
+}

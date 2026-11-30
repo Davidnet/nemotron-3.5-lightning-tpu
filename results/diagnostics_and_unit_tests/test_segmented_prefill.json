@@ -1,0 +1,35 @@
+{
+  "name": "test_segmented_prefill",
+  "script": "test_segmented_prefill.py",
+  "returncode": 0,
+  "elapsed_s": 7.21,
+  "stdout_lines": [
+    "[ISL= 128] max_abs_diff: logits=2.384e-07 (rel=1.61e-07), K=3.576e-07, V=2.682e-07, conv=1.192e-07, ssm=2.910e-09",
+    "[ISL=2048] max_abs_diff: logits=0.000e+00 (rel=0.00e+00), K=0.000e+00, V=0.000e+00, conv=0.000e+00, ssm=0.000e+00",
+    "[ISL=2049] max_abs_diff: logits=7.153e-07 (rel=5.74e-07), K=5.364e-07, V=4.768e-07, conv=4.470e-07, ssm=2.445e-09",
+    "[ISL=5000] max_abs_diff: logits=4.768e-07 (rel=4.04e-07), K=6.258e-07, V=4.172e-07, conv=2.980e-07, ssm=1.863e-09",
+    "ALL_SEGMENTED_PREFILL_FP32_TESTS_PASSED"
+  ],
+  "stderr_tail": [
+    "/mnt/data/venvs/tpu_venv/lib/python3.12/site-packages/torch_tpu/__init__.py:40: UserWarning: //TorchTpu/Performance/TcMalloc// tcmalloc is not loaded; TorchTPU host performance may be degraded due to glibc ptmalloc contention. Preload libtcmalloc before starting Python (e.g. LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4), or set PYTHONWARNINGS=\"ignore://TorchTpu/Performance/TcMalloc/\" to suppress this warning.",
+    "  _tcmalloc_check.check_tcmalloc()",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/nemotron_fast_decode.py:47: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// spmd_safe is experimental and subject to change: torch.tpu.distributed.spmd_safe is experimental and subject to change.",
+    "  _moe_prefill_chunk_raw = _spmd_dec(_moe_prefill_chunk_raw)",
+    "I0000 00:00:1795979660.048143   76386 pjrt_api.cc:168] The PJRT plugin has PJRT API version 0.117. The framework PJRT API version is 0.117.",
+    "I0000 00:00:1795979661.318451   76386 pjrt_c_api_client.cc:188] PjRtCApiClient created.",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/nemotron_fast_decode.py:1145: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// TpuStream is experimental and subject to change: Stream() is experimental and may change or be removed without notice.",
+    "  self._d2h_stream = torch.tpu.Stream()",
+    "/tmp/tpu_agent_suite_run_job-20261129191336-e09db7/nemotron_fast_decode.py:1146: UserWarning: //TorchTpu/ApiStage/ExperimentalApi// TpuEvent is experimental and subject to change: Event() is experimental and may change or be removed without notice.",
+    "  self._comp_evs = [torch.tpu.Event(), torch.tpu.Event()]",
+    "[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.",
+    "[transformers] `mamba_chunk_scan_combined` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.",
+    "[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.",
+    "I0000 00:00:1795979661.692866   76386 compilation_cache.cc:356] Compilation cache evicted.",
+    "I0000 00:00:1795979661.692888   76386 compilation_cache.cc:211] CompilationCache final stats: num_cache_reqs=0",
+    "num_cache_hits=0 {NA}",
+    "num_compilations=0",
+    "num_unbounded_dynamic_hits=0",
+    "peak_compilation_memory_bytes=unknown",
+    ""
+  ]
+}

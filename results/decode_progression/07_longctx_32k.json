@@ -1,0 +1,140 @@
+{
+  "model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "accelerator": "v6e-4",
+  "world_size": 4,
+  "moe_mode": "tp",
+  "max_cache_len": 32768,
+  "tcmalloc_loaded": true,
+  "rank0_pinned_physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "precision": "ROUTER_ONLY_HIGHEST",
+  "prefill_highest": false,
+  "prefill_router_mode": "mxu",
+  "router_dtypes": {
+    "prefill_router_mode": "mxu",
+    "num_moe_layers": 23,
+    "norm_weight_dtypes": [
+      "torch.bfloat16"
+    ],
+    "gate_weight_dtypes": [
+      "torch.float32"
+    ],
+    "gate_bias_dtypes": [
+      "torch.float32"
+    ]
+  },
+  "conv_state_fp32": true,
+  "segmented_prefill": true,
+  "prefill_segment_size": 2048,
+  "prefill_segment_buckets": [
+    256,
+    2048,
+    8192
+  ],
+  "prefill_compile_s": 188.37,
+  "prefill_compile_s_by_bucket": {
+    "256": 55.99,
+    "2048": 61.64,
+    "8192": 70.74
+  },
+  "decode_compile_s": 74.79,
+  "total_compile_s": 263.16,
+  "torchinductor_cache_dir": "/mnt/data/compile_cache/inductor/6ae9740c8663",
+  "tier3_cache_root": "/mnt/data/compile_cache/tpu_tier3",
+  "jax_cache_dir": "/mnt/data/compile_cache/jax",
+  "optimizations": [
+    "torch.compile(backend='tpu', dynamic=False, fullgraph=True)",
+    "torch.tpu.distributed.spmd_safe",
+    "static_kv_and_mamba2_cache_32768",
+    "pallas_tp_sparse_moe_decode_k02_iter5",
+    "4tap_conv1d_and_zero_dup_gqa_einsum"
+  ],
+  "gate1_pass": null,
+  "gate1_autoregressive_token_match": null,
+  "gate1_autoregressive_exact_prompts": null,
+  "gate1_teacher_forced_top1_match": null,
+  "gate1_teacher_forced_top1_pct": null,
+  "gate1_expert_coverage": null,
+  "gate1_prompts": null,
+  "gate1_elapsed_s": 0.0,
+  "gate2_sanity": {
+    "known_answer": {
+      "tokens": 2,
+      "latency_s": 25.86,
+      "text": "Paris"
+    },
+    "math_off": {
+      "tokens": 64,
+      "latency_s": 0.17,
+      "text": "To find the average speed, you divide the total distance traveled by the total time taken.\n\n**Formula:**\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**Calculation:**\n$$ \\text{Average Speed} = \\frac{240 \\text{"
+    },
+    "logic_on": {
+      "tokens": 128,
+      "latency_s": 0.3,
+      "text": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User asks: \"Which is heavier: a kilogram of steel or a kilogram of feathers?\"\n   - Key elements: \"kilogram of steel\" vs \"kilogram of feathers\"\n\n2.  **Identify the Core Concept:**\n   - Both are exactly 1 kilogram by definition.\n   - The material (steel vs feathers) doesn't change the mass if the quantity is the same (1 kg each).\n   - This is a classic riddle/trick question based on the difference between mass/weight and density/volume.\n\n3.  **"
+    }
+  },
+  "peak_hbm_and_moe": {
+    "isl": 30000,
+    "peak_hbm": {
+      "max_used_gib": 23.95,
+      "min_free_gib": 7.29,
+      "total_gib": 31.24,
+      "samples": 6
+    },
+    "moe_prefill_ms_sum": null,
+    "moe_layers_timed": 0
+  },
+  "shapes": {
+    "isl1024_osl128_c1": {
+      "isl": 1024,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 56.62,
+      "tpot_p50_ms": 2.07,
+      "itl_p50_ms": 2.05,
+      "itl_p99_ms": 2.21,
+      "e2el_p50_ms": 320.29,
+      "prefill_tok_s": 18085.86,
+      "output_tok_s_per_user": 482.13,
+      "total_tokens_per_s": 3596.76,
+      "nosync_e2el_p50_ms": 321.72,
+      "nosync_implied_tpot_ms": 2.09,
+      "nosync_tok_s_per_user": 479.07
+    },
+    "isl30000_osl128_c1": {
+      "isl": 30000,
+      "osl": 128,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 700.38,
+      "tpot_p50_ms": 2.09,
+      "itl_p50_ms": 2.06,
+      "itl_p99_ms": 2.28,
+      "e2el_p50_ms": 965.53,
+      "prefill_tok_s": 42834.08,
+      "output_tok_s_per_user": 479.35,
+      "total_tokens_per_s": 31203.46,
+      "nosync_e2el_p50_ms": 965.99,
+      "nosync_implied_tpot_ms": 2.09,
+      "nosync_tok_s_per_user": 478.13
+    }
+  }
+}

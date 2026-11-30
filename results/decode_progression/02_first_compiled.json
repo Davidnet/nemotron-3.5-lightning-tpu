@@ -1,0 +1,17 @@
+{
+  "parity_exact_match": "16/16",
+  "compile_first_run_s": 22.76,
+  "streaming_isl1024_osl128": {
+    "ttft_p50_ms": 196.66,
+    "tpot_p50_ms": 65.86,
+    "itl_p50_ms": 65.84,
+    "itl_p99_ms": 66.55,
+    "e2el_p50_ms": 8560.63,
+    "output_tok_s_per_user": 15.18
+  },
+  "nosync_isl1024_osl128": {
+    "e2el_p50_ms": 8117.5,
+    "implied_tpot_ms": 62.37,
+    "implied_tok_s_per_user": 16.03
+  }
+}

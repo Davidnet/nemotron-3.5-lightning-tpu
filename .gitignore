@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv*/
+*.egg-info/
+
+# Downloaded model weights & caches
+hf_files/
+hf_cache/
+compile_cache/
+inductor_cache/
+
+# Profiling & local run dumps
+*.xplane.pb
+*.hlo.txt
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

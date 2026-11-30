@@ -1,0 +1,81 @@
+{
+  "model_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "accelerator": "v6e-4",
+  "world_size": 4,
+  "moe_mode": "tp",
+  "max_cache_len": 9216,
+  "tcmalloc_loaded": true,
+  "rank0_pinned_physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "precision": "ROUTER_ONLY_HIGHEST",
+  "prefill_highest": false,
+  "conv_state_fp32": true,
+  "torchinductor_cache_dir": "/mnt/data/inductor_cache/b8192_1024_1795919639",
+  "optimizations": [
+    "torch.compile(backend='tpu', dynamic=False, fullgraph=True)",
+    "torch.tpu.distributed.spmd_safe",
+    "static_kv_and_mamba2_cache_9216",
+    "pallas_tp_sparse_moe_decode_k02_iter5",
+    "4tap_conv1d_and_zero_dup_gqa_einsum"
+  ],
+  "gate1_pass": null,
+  "gate1_autoregressive_token_match": null,
+  "gate1_autoregressive_exact_prompts": null,
+  "gate1_teacher_forced_top1_match": null,
+  "gate1_teacher_forced_top1_pct": null,
+  "gate1_expert_coverage": null,
+  "gate1_prompts": null,
+  "gate1_elapsed_s": 0.0,
+  "gate2_sanity": {
+    "known_answer": {
+      "tokens": 2,
+      "latency_s": 24.55,
+      "text": "Paris"
+    },
+    "math_off": {
+      "tokens": 64,
+      "latency_s": 0.62,
+      "text": "To find the average speed, you divide the total distance traveled by the total time taken.\n\n**Formula:**\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**Calculation:**\n$$ \\text{Average Speed} = \\frac{240 \\text{"
+    },
+    "logic_on": {
+      "tokens": 128,
+      "latency_s": 0.89,
+      "text": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User asks: \"Which is heavier: a kilogram of steel or a kilogram of feathers?\"\n   - Key elements: \"kilogram of steel\" vs \"kilogram of feathers\"\n\n2.  **Identify the Core Concept:**\n   - Both are exactly 1 kilogram by definition.\n   - The question is a classic riddle/trick question playing on the difference between mass/weight and density/volume.\n   - Since both are 1 kg, they have the same mass and thus the same weight (assuming same gravitational field).\n\n3.  **"
+    }
+  },
+  "shapes": {
+    "isl8192_osl1024_c1": {
+      "isl": 8192,
+      "osl": 1024,
+      "completed": 5,
+      "failed": 0,
+      "ttft_p50_ms": 1463.62,
+      "tpot_p50_ms": 3.84,
+      "itl_p50_ms": 3.74,
+      "itl_p99_ms": 5.07,
+      "e2el_p50_ms": 5390.89,
+      "prefill_tok_s": 5597.09,
+      "output_tok_s_per_user": 260.49,
+      "total_tokens_per_s": 1709.55,
+      "nosync_e2el_p50_ms": 5398.54,
+      "nosync_implied_tpot_ms": 3.85,
+      "nosync_tok_s_per_user": 259.98
+    }
+  }
+}
